@@ -1,0 +1,8 @@
+*.secret
+.env
+*.pcap
+*.vmdk
+*.vmx
+rockyou.txt
+ssh_test_candidates.txt
+CVE-*.py
