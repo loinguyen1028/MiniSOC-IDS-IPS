@@ -1,0 +1,30 @@
+# Bỏ qua mọi gói tin đi từ Wazuh Server
+pass ip 192.168.30.10 any -> any any (msg:"WHITELIST Wazuh Server Outbound"; sid:1000001; rev:1;)
+
+# Bỏ qua mọi gói tin đi đến Wazuh Server
+pass ip any any -> 192.168.30.10 any (msg:"WHITELIST Wazuh Server Inbound"; sid:1000002; rev:1;)
+
+# 1. SQLi
+drop http any any -> $HTTP_SERVERS any (msg:"ET WEB SERVER ATTACKER SQLi - SELECT and Schema Columns M1 - DROP"; flow:established,to_server; http.uri; content:"SELECT"; nocase; content:"information_schema.columns"; distance:0; nocase; classtype:attempted-user; sid:2017337; rev:3; metadata:created_at 2013_08_19, confidence Medium, signature_severity Major, tag Description_Generated_By_Proofpoint_Nexus, updated_at 2024_05_21;)
+drop http any any -> $HOME_NET any (msg:"ET WEB SERVER Possible SQL Injection SELECT CAST in HTTP URI - DROP"; flow:established,to_server; http.request_line; content:"SELECT"; nocase; content:"CAST"; nocase; distance:0; fast_pattern; reference:url,owasp.org/www-community/attacks/SQL_Injection; classtype:attempted-admin; sid:2053467; rev:2; metadata:affected_product Web_Server_Applications, attack_target Web_Server, created_at 2024_06_11, deployment Perimeter, deployment SSLDecrypt, performance_impact Moderate, confidence Medium, signature_severity Major, tag SQL_Injection, updated_at 2024_06_12, reviewed_at 2024_10_04, mitre_tactic_id TA0001, mitre_tactic_name Initial_Access, mitre_technique_id T1190, mitre_technique_name Exploit_Public_Facing_Application; target:dest_ip;)
+drop http any any -> $HTTP_SERVERS any (msg:"ET WEB SERVER SQL Injection Select Sleep Time Delay - DROP"; flow:established,to_server; http.uri; content:"SELECT"; nocase; content:"SLEEP|28|"; nocase; distance:0; reference:url,pentestmonkey.net/cheat-sheet/sql-injection/mysql-sql-injection-cheat-sheet; classtype:web-application-attack; sid:2016935; rev:4; metadata:affected_product Web_Server_Applications, attack_target Web_Server, created_at 2013_05_29, deployment Datacenter, confidence Medium, signature_severity Major, tag SQL_Injection, updated_at 2020_08_03, mitre_tactic_id TA0001, mitre_tactic_name Initial_Access, mitre_technique_id T1190, mitre_technique_name Exploit_Public_Facing_Application;)
+
+# 2. XSS
+drop http any any -> $HTTP_SERVERS any (msg:"ET WEB SERVER Script tag in URI Possible Cross Site Scripting Attempt - DROP"; flow:established,to_server; http.uri; content:"</script>"; nocase; reference:url,ha.ckers.org/xss.html; classtype:web-application-attack; sid:2009714; rev:9; metadata:affected_product Web_Server_Applications, attack_target Web_Server, created_at 2010_07_30, deployment Datacenter, confidence Medium, signature_severity Major, tag XSS, tag Cross_Site_Scripting, updated_at 2024_03_06;)
+
+# 3. SSH Brute-force
+drop ssh any any -> $HOME_NET 22 (msg:"ET SCAN LibSSH Based Frequent SSH Connections Likely BruteForce Attack - DROP"; flow:established,to_server; content:"SSH-"; content:"libssh"; within:20; threshold: type both, count 5, seconds 30, track by_src; classtype:attempted-admin; sid:2006546; rev:9; metadata:created_at 2010_07_30, confidence Medium, signature_severity Informational, updated_at 2019_07_26;)
+
+# 4. DoS - SYN Flood
+# Chỉ bắt đầu chặn (Drop) khi vượt quá 100 gói/5s, và log 1 lần
+drop tcp any any -> $HOME_NET 80 (msg:"LOCAL DoS SYN Flood Detected (Drop)"; flow:to_server; flags:S; threshold: type both, track by_src, count 100, seconds 5; classtype:attempted-dos; sid:1000005; rev:7;)
+
+# 5. React2Shell - CVE-2025-55182
+drop http any any -> $HOME_NET any (msg:"ET WEB_SPECIFIC_APPS React Server Components React2Shell Unsafe Flight Protocol Property Access (CVE-2025-55182) - DROP"; flow:established,to_server; http.header; to_lowercase; content:"next-action|3a 20|"; fast_pattern; http.content_type; content:"multipart/form-data|3b|"; http.request_body; content:"|24 40|"; pcre:"/^[0-9a-fA-F]+\x22?[\x0d\x0a]+/R"; content:"|22|_prefix|22|"; content:"|22|_formData|22|"; content:"|22 24|"; pcre:"/^[0-9a-fA-F]+\x3a(?:__proto__|constructor|Module)\x3a/R"; http.method; content:"POST"; reference:url,react2shell.com/; reference:cve,2025-55182; classtype:web-application-attack; sid:2066027; rev:4; metadata:affected_product Next_js, affected_product React, attack_target Server, tls_state TLSDecrypt, created_at 2025_12_04, cve CVE_2025_55182, deployment Perimeter, deployment Internal, deployment SSLDecrypt, confidence Medium, signature_severity Major, tag Exploit, updated_at 2026_04_30, mitre_tactic_id TA0001, mitre_tactic_name Initial_Access, mitre_technique_id T1190, mitre_technique_name Exploit_Public_Facing_Application; target:dest_ip;)
+drop http any any -> $HOME_NET any (msg:"ET HUNTING Javascript Prototype Pollution Attempt via __proto__ in HTTP Body - DROP"; flow:established,to_server; http.request_body; content:"__proto__"; nocase; classtype:web-application-attack; sid:2066197; rev:1;)
+
+# 6. PHP2Shell - CVE-2026-109618 / CVE-2026-109619
+drop http any any -> $HOME_NET 18110 (msg:"LOCAL WEB_SERVER Suspicious PHP Multipart Request - PHP2Shell Mitigation - DROP"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/index.php"; startswith; http.content_type; content:"multipart/form-data"; startswith; classtype:web-application-attack; sid:1000006; rev:2;)
+
+# 7. Grafana Path Traversal - CVE-2021-43798
+drop http any any -> $HOME_NET 3001 (msg:"LOCAL WEB_SERVER Grafana Path Traversal Attempt (CVE-2021-43798) - DROP"; flow:established,to_server; http.method; content:"POST"; http.uri.raw; content:"/public/plugins/"; fast_pattern; content:"../"; distance:0; classtype:web-application-attack; sid:1000007; rev:4;)
