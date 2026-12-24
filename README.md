@@ -22,8 +22,8 @@ Slips chạy thêm trên máy IDS để phân tích hành vi (đang kiểm thử
 ## Cài đặt
 - Luật Suricata: chép vào `/etc/suricata/rules/custom.rules` trên máy tương ứng, `threshold.conf` vào `/etc/suricata/`.
 - Luật Wazuh: chép vào `/var/ossec/etc/rules/`.
-- Telegram: chép `custom-telegram.py` vào `/var/ossec/integrations/`. Tạo `/var/ossec/etc/telegram.secret`
-  (dòng 1 là bot token, dòng 2 là chat ID), quyền `640`, chủ sở hữu `root:wazuh`.
+- Telegram: chép `custom-telegram.py` vào `/var/ossec/integrations/`, điền `BOT_TOKEN` và `CHAT_ID` ngay trong tệp
+  trên máy Wazuh, quyền `750`, chủ sở hữu `root:wazuh`. Không đưa bản đã điền token lên Git.
 
 ## Lịch sử
 Trước khi có repo này, nhóm cấu hình trực tiếp trên các máy ảo của lab.
