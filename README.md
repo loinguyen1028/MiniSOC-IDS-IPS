@@ -6,7 +6,7 @@ Giảng viên hướng dẫn: ThS. Nguyễn Thanh Nhã.
 ## Mô hình
 Kali → pfSense → Suricata IPS (inline) → CoreSwitch L3 (VLAN, SPAN) → DMZ / LAN / SOC.
 Máy Suricata IDS và Wazuh nằm ở VLAN SOC. Cảnh báo được gửi qua Telegram.
-Slips chạy thêm trên máy IDS để phân tích hành vi (đang kiểm thử).
+Slips chạy thêm trên máy IDS để phân tích hành vi. Ngày 25/12/2026, cả ba lần quét cổng thử từ Kali đều được ghi đúng nguồn, đúng loại.
 
 ## Cấu trúc
 | Thư mục | Nội dung |
