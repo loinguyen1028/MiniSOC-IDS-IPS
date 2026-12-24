@@ -17,7 +17,7 @@
   </rule>
 
   <!-- Nmap NSE: cảnh báo Telegram -->
-  <rule id="100004" level="8">
+  <rule id="100003" level="8">
     <if_sid>86601</if_sid>
     <field name="alert.signature_id">^2009358$</field>
     <description>Phát hiện quét dịch vụ bằng Nmap NSE</description>
@@ -26,7 +26,7 @@
 
   <!-- 2. DOS / SYN FLOOD-->
   <!-- SYN Flood: đang theo dõi, cần phân biệt với Nmap -->
-  <rule id="100003" level="5">
+  <rule id="100004" level="5">
     <if_sid>86601</if_sid>
     <field name="alert.signature_id">^1000004$</field>
     <description>Phát hiện lưu lượng nghi vấn SYN Flood</description>
@@ -34,7 +34,7 @@
   </rule>
 
 <!-- IPS chặn lưu lượng SYN Flood -->
-  <rule id="100009" level="12">
+  <rule id="100005" level="12">
     <if_sid>86601</if_sid>
     <field name="alert.signature_id">^1000005$</field>
     <description>Phát hiện IPS chặn lưu lượng nghi vấn SYN Flood</description>
@@ -45,7 +45,7 @@
 
 <!-- 3. SQL INJECTION-->
 <!-- SQL Injection Time-Based: IPS đã DROP -->
-  <rule id="100005" level="12">
+  <rule id="100006" level="12">
     <if_sid>86601</if_sid>
     <field name="alert.signature_id">^2016935$</field>
     <description>Phát hiện SQL Injection Time-Based (SLEEP)</description>
@@ -54,9 +54,27 @@
     </mitre>
   </rule>
 
+  <rule id="100007" level="12">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature_id">^2017337$</field>
+    <description>Phát hiện SQL Injection (SELECT và information_schema.columns)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+
+  <rule id="100008" level="12">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature_id">^2053467$</field>
+    <description>Phát hiện SQL Injection (SELECT CAST)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+
 <!-- 4. CROSS-SITE SCRIPTING (XSS)-->
 <!-- Phát hiện XSS thông qua thẻ script trong URI -->
-<rule id="100006" level="12">
+<rule id="100009" level="12">
     <if_sid>86601</if_sid>
     <field name="alert.signature_id">^2009714$</field>
     <description>Phát hiện dấu hiệu tấn công Cross-Site Scripting (XSS)</description>
@@ -67,7 +85,7 @@
 
 <!-- 5. SSH BRUTE FORCE -->
 <!-- Phát hiện dấu hiệu SSH Brute Force thông qua kết nối SSH liên tục -->
-<rule id="100007" level="12">
+<rule id="100010" level="12">
     <if_sid>86601</if_sid>
     <field name="alert.signature_id">^2006546$</field>
     <description>Phát hiện dấu hiệu tấn công SSH Brute Force</description>
@@ -76,20 +94,9 @@
     </mitre>
 </rule>
 
-<!-- 6. LATERAL MOVEMENT -->
-<!-- Phát hiện SSH đăng nhập thành công từ VLAN Sale vào Web Server DMZ -->
-<rule id="100008" level="10">
-    <if_sid>5715</if_sid>
-    <srcip>192.168.22.10</srcip>
-    <description>Phát hiện nghi vấn Lateral Movement qua SSH từ VLAN Sale vào DMZ</description>
-    <mitre>
-      <id>T1021.004</id>
-    </mitre>
-</rule>
-
-<!-- 7. REACT2SHELL - CVE-2025-55182 -->
+<!-- 6. REACT2SHELL - CVE-2025-55182 -->
 <!-- Phát hiện khai thác React Server Components -->
-<rule id="100010" level="12">
+<rule id="100011" level="12">
     <if_sid>86601</if_sid>
     <field name="alert.signature_id">^2066027$</field>
     <description>Phát hiện khai thác React2Shell (CVE-2025-55182)</description>
@@ -99,7 +106,7 @@
 </rule>
 
 <!-- Phát hiện dấu hiệu Prototype Pollution trong HTTP -->
-<rule id="100011" level="5">
+<rule id="100012" level="5">
     <if_sid>86601</if_sid>
     <field name="alert.signature_id">^2066197$</field>
     <description>Phát hiện dấu hiệu Prototype Pollution trong HTTP Body</description>
@@ -108,9 +115,9 @@
     </mitre>
 </rule>
 
-<!-- 8. PHP2SHELL - CVE-2026-109618 -->
+<!-- 7. PHP2SHELL - CVE-2026-109618 -->
 <!-- Phát hiện khai thác PHP2Shell -->
-<rule id="100012" level="12">
+<rule id="100013" level="12">
     <if_sid>86601</if_sid>
     <field name="alert.signature_id">^1000006$</field>
     <description>Phát hiện khai thác PHP2Shell (CVE-2026-109618)</description>
@@ -119,9 +126,9 @@
     </mitre>
 </rule>
 
-<!-- 9. GRAFANA PATH TRAVERSAL - CVE-2021-43798 -->
+<!-- 8. GRAFANA PATH TRAVERSAL - CVE-2021-43798 -->
 <!-- Phát hiện khai thác lỗ hổng đọc file trên Grafana -->
-<rule id="100013" level="12">
+<rule id="100014" level="12">
     <if_sid>86601</if_sid>
     <field name="alert.signature_id">^1000007$</field>
     <description>Phát hiện khai thác Grafana Path Traversal (CVE-2021-43798)</description>
