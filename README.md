@@ -13,6 +13,7 @@ Slips chạy thêm trên máy IDS để phân tích hành vi (đang kiểm thử
 |---|---|
 | `suricata/` | Luật IPS, IDS và threshold |
 | `wazuh/` | Luật Wazuh và script gửi Telegram |
+| `health/` | Health Monitoring: script và luật giám sát hệ thống (chức năng bổ trợ) |
 | `slips/` | Cách chạy Slips trên máy IDS |
 | `attack/` | Script chạy kịch bản kiểm thử (chỉ dùng trong lab cô lập) |
 | `network/` | Cấu hình mạng |
@@ -24,6 +25,7 @@ Slips chạy thêm trên máy IDS để phân tích hành vi (đang kiểm thử
 - Luật Wazuh: chép vào `/var/ossec/etc/rules/`.
 - Telegram: chép `custom-telegram.py` vào `/var/ossec/integrations/`, điền `BOT_TOKEN` và `CHAT_ID` ngay trong tệp
   trên máy Wazuh, quyền `750`, chủ sở hữu `root:wazuh`. Không đưa bản đã điền token lên Git.
+- Health Monitoring: xem `health/README.md`.
 
 ## Lịch sử
 Trước khi có repo này, nhóm cấu hình trực tiếp trên các máy ảo của lab.
