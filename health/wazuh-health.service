@@ -1,0 +1,6 @@
+[Unit]
+Description=Independent Wazuh Manager Health Check
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/wazuh-health-check

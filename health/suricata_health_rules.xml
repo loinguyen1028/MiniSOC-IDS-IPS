@@ -1,0 +1,15 @@
+<group name="local,soc_health,suricata_health,">
+
+  <rule id="100017" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="soc_health_event">^suricata_down$</field>
+    <description>SOC Health: Suricata service stopped.</description>
+  </rule>
+
+  <rule id="100018" level="7">
+    <decoded_as>json</decoded_as>
+    <field name="soc_health_event">^suricata_up$</field>
+    <description>SOC Health: Suricata service recovered.</description>
+  </rule>
+
+</group>

@@ -1,0 +1,6 @@
+[Unit]
+Description=MiniSOC Suricata Health Check
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/soc-health-check

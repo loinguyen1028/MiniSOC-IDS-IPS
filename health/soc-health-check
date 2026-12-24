@@ -1,0 +1,74 @@
+#!/bin/bash
+set -e
+
+STATE="/var/lib/soc-health/suricata.state"
+LOG="/var/log/soc-health.json"
+
+if systemctl is-active --quiet suricata; then
+    CURRENT="up"
+else
+    CURRENT="down"
+fi
+
+PREVIOUS=$(cat "$STATE" 2>/dev/null || echo "unknown")
+
+if [ "$CURRENT" != "$PREVIOUS" ]; then
+    if [ "$PREVIOUS" != "unknown" ] || [ "$CURRENT" = "down" ]; then
+        printf '{"soc_health_event":"suricata_%s","service":"suricata","status":"%s"}\n' \
+            "$CURRENT" "$CURRENT" >> "$LOG"
+    fi
+
+    printf '%s\n' "$CURRENT" > "$STATE"
+fi
+
+# LOG_HEALTH_MONITOR
+
+check_log() {
+    local path="$1"
+    local name
+    local state_file
+    local previous
+    local current
+    local age
+    local modified
+
+    name=$(basename "$path")
+    state_file="/var/lib/soc-health/${name}.state"
+    previous=$(cat "$state_file" 2>/dev/null || echo "unknown")
+
+    if [ -f "$path" ] && modified=$(stat -c %Y "$path"); then
+        age=$(( $(date +%s) - modified ))
+
+        if [ "$age" -gt 120 ]; then
+            current="stale"
+        else
+            current="healthy"
+        fi
+    else
+        current="stale"
+    fi
+
+    if [ "$current" != "$previous" ]; then
+
+        if [ "$current" = "stale" ]; then
+            printf '{"soc_health_event":"log_stale","log_file":"%s"}\n' \
+                "$name" >> "$LOG"
+
+        elif [ "$previous" = "stale" ]; then
+            printf '{"soc_health_event":"log_recovered","log_file":"%s"}\n' \
+                "$name" >> "$LOG"
+        fi
+
+        printf '%s\n' "$current" > "$state_file"
+    fi
+}
+
+if [ "$CURRENT" = "up" ] &&
+   [ "$PREVIOUS" = "up" ]; then
+
+    check_log /var/log/suricata/stats.log
+
+    if [ "$(hostname -s | tr '[:upper:]' '[:lower:]')" = "ids" ]; then
+        check_log /var/log/suricata/eve.json
+    fi
+fi

@@ -1,0 +1,98 @@
+#!/usr/bin/python3
+
+import ast
+import json
+import subprocess
+import urllib.request
+import urllib.parse
+
+from pathlib import Path
+from datetime import datetime, timezone, timedelta
+
+STATE = Path("/var/lib/wazuh-health/manager.state")
+SCRIPT = Path("/var/ossec/integrations/custom-telegram.py")
+
+result = subprocess.run(
+    ["systemctl", "is-active", "wazuh-manager"],
+    capture_output=True,
+    text=True,
+    timeout=10
+)
+
+current = "up" if result.returncode == 0 else "down"
+
+previous = (
+    STATE.read_text().strip()
+    if STATE.exists()
+    else "unknown"
+)
+
+if current == previous:
+    raise SystemExit(0)
+
+if previous == "unknown" and current == "up":
+    STATE.write_text(current)
+    raise SystemExit(0)
+
+config = {}
+
+for node in ast.parse(SCRIPT.read_text()).body:
+    if isinstance(node, ast.Assign):
+        for target in node.targets:
+            if isinstance(target, ast.Name):
+                if target.id in ("BOT_TOKEN", "CHAT_ID"):
+                    config[target.id] = ast.literal_eval(node.value)
+
+token = config["BOT_TOKEN"]
+chat_id = config["CHAT_ID"]
+
+timestamp = datetime.now(
+    timezone(timedelta(hours=7))
+).strftime("%d/%m/%Y %H:%M:%S") + " (UTC+7)"
+
+if current == "down":
+    status = "🔴 WAZUH MANAGER DOWN"
+    impact = "Gián đoạn phân tích và xử lý cảnh báo SIEM."
+    advice = "Kiểm tra dịch vụ wazuh-manager và nhật ký hệ thống."
+else:
+    status = "🟢 WAZUH MANAGER RECOVERED"
+    impact = "Dịch vụ Wazuh Manager đã hoạt động trở lại."
+    advice = "Xác minh Agent kết nối và quá trình thu thập log."
+
+message = "\n".join([
+    "🛠 <b>SOC HEALTH ALERT</b>",
+    f"<b>{status}</b>",
+    "",
+    "💻 <b>Máy:</b> wazuh",
+    "⚙️ <b>Dịch vụ:</b> wazuh-manager",
+    f"⏱ <b>Thời gian:</b> {timestamp}",
+    "🖥 <b>Phát hiện:</b> Independent Health Check",
+    "",
+    f"⚠️ <b>Ảnh hưởng:</b> {impact}",
+    "",
+    "📋 <b>Khuyến nghị · SOC Analyst L1</b>",
+    advice
+])
+
+payload = urllib.parse.urlencode({
+    "chat_id": chat_id,
+    "text": message,
+    "parse_mode": "HTML"
+}).encode()
+
+try:
+    with urllib.request.urlopen(
+        f"https://api.telegram.org/bot{token}/sendMessage",
+        data=payload,
+        timeout=15
+    ) as response:
+        result = json.loads(response.read())
+
+    if not result.get("ok"):
+        raise RuntimeError("Telegram delivery failed")
+
+except Exception:
+    raise SystemExit("Telegram delivery failed; retry next check.")
+
+STATE.write_text(current)
+print("Wazuh Health:", current)

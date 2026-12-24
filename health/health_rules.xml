@@ -1,0 +1,21 @@
+<group name="local,soc_health,">
+
+  <rule id="100024" level="8">
+    <if_sid>504</if_sid>
+    <description>SOC Health: Wazuh Agent disconnected.</description>
+    <group>agent_health,</group>
+  </rule>
+
+  <rule id="100015" level="8">
+    <if_sid>506</if_sid>
+    <description>SOC Health: Wazuh Agent stopped.</description>
+    <group>agent_health,</group>
+  </rule>
+
+  <rule id="100016" level="7">
+    <if_sid>503</if_sid>
+    <description>SOC Health: Wazuh Agent started.</description>
+    <group>agent_health,</group>
+  </rule>
+
+</group>

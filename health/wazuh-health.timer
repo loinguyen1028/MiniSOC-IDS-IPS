@@ -1,0 +1,10 @@
+[Unit]
+Description=Check Wazuh Manager every 30 seconds
+
+[Timer]
+OnBootSec=180s
+OnUnitActiveSec=30s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

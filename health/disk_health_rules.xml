@@ -1,0 +1,22 @@
+<group name="local,soc_health,disk_health,">
+
+  <rule id="100019" level="7" ignore="1800">
+    <if_sid>530</if_sid>
+    <regex type="pcre2">output: 'df -P':\s+/dev/\S+\s+\d+\s+\d+\s+\d+\s+8[0-9]%\s+/$</regex>
+    <description>SOC Health: Root disk usage warning (80-89%).</description>
+  </rule>
+
+  <rule id="100020" level="10" ignore="1800">
+    <if_sid>530</if_sid>
+    <regex type="pcre2">output: 'df -P':\s+/dev/\S+\s+\d+\s+\d+\s+\d+\s+9[0-9]%\s+/$</regex>
+    <description>SOC Health: Root disk usage high (90-99%).</description>
+  </rule>
+
+
+  <rule id="100021" level="12">
+    <if_sid>531</if_sid>
+    <regex type="pcre2">output: 'df -P':\s+/dev/\S+\s+\d+\s+\d+\s+\d+\s+100%\s+/$</regex>
+    <description>SOC Health: Root disk usage critical (100%).</description>
+  </rule>
+
+</group>
