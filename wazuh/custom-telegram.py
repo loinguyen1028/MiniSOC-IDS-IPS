@@ -192,11 +192,6 @@ CATEGORY_PATTERNS = (
 # ==========================================
 
 HEALTH_STATES = {
-    "100014": (
-        "🔴", "AGENT DISCONNECTED",
-        "Agent mất kết nối với Wazuh Manager.",
-        "Kiểm tra kết nối mạng và dịch vụ Wazuh Agent."
-    ),
     "100015": (
         "🔴", "AGENT STOPPED",
         "Gián đoạn thu thập log từ Agent.",
@@ -241,6 +236,11 @@ HEALTH_STATES = {
         "🟢", "LOG RECOVERED",
         "Log Suricata đã được cập nhật trở lại.",
         "Xác minh khả năng thu thập log của Wazuh."
+    ),
+    "100024": (
+        "🔴", "AGENT DISCONNECTED",
+        "Agent mất kết nối với Wazuh Manager.",
+        "Kiểm tra kết nối mạng và dịch vụ Wazuh Agent."
     ),
 }
 
