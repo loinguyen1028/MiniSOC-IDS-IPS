@@ -24,7 +24,7 @@ drop http any any -> $HOME_NET any (msg:"ET WEB_SPECIFIC_APPS React Server Compo
 drop http any any -> $HOME_NET any (msg:"ET HUNTING Javascript Prototype Pollution Attempt via __proto__ in HTTP Body - DROP"; flow:established,to_server; http.request_body; content:"__proto__"; nocase; classtype:web-application-attack; sid:2066197; rev:1;)
 
 # 6. PHP2Shell - CVE-2026-109618 / CVE-2026-109619
-drop http any any -> $HOME_NET 18110 (msg:"LOCAL WEB_SERVER Suspicious PHP Multipart Request - PHP2Shell Mitigation - DROP"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/index.php"; startswith; http.content_type; content:"multipart/form-data"; startswith; classtype:web-application-attack; sid:1000006; rev:2;)
+drop http any any -> $HOME_NET 18110 (msg:"LOCAL WEB_SERVER PHP2Shell Exploit Attempt (CVE-2026-109618/109619) - DROP"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/index.php"; startswith; http.content_type; content:"multipart/form-data"; startswith; http.request_body; content:"files[R"; fast_pattern; nocase; classtype:web-application-attack; sid:1000006; rev:3;)
 
 # 7. Grafana Path Traversal - CVE-2021-43798
-drop http any any -> $HOME_NET 3001 (msg:"LOCAL WEB_SERVER Grafana Path Traversal Attempt (CVE-2021-43798) - DROP"; flow:established,to_server; http.method; content:"POST"; http.uri.raw; content:"/public/plugins/"; fast_pattern; content:"../"; distance:0; classtype:web-application-attack; sid:1000007; rev:4;)
+drop http any any -> $HOME_NET 3001 (msg:"LOCAL WEB_SERVER Grafana Path Traversal Attempt (CVE-2021-43798) - DROP"; flow:established,to_server; http.uri.raw; content:"/public/plugins/"; fast_pattern; content:"../"; distance:0; within:64; classtype:web-application-attack; sid:1000007; rev:6;)
