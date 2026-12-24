@@ -1,12 +1,10 @@
-# Bỏ qua mọi gói tin đi từ Wazuh Server
+# WHITELIST Wazuh Server
 pass ip 192.168.30.10 any -> any any (msg:"WHITELIST Wazuh Server Outbound"; sid:1000001; rev:1;)
 
-# Bỏ qua mọi gói tin đi đến Wazuh Server
 pass ip any any -> 192.168.30.10 any (msg:"WHITELIST Wazuh Server Inbound"; sid:1000002; rev:1;)
 
-# 1. Nmap
-# Bắt đầu quét
-alert tcp any any -> !192.168.30.10 any (msg:"LOCAL High Rate TCP SYN Activity Detected"; flags:S,12; flow:stateless; threshold: type threshold, track by_src, count 10, seconds 5; classtype:attempted-recon; sid:1000003; rev:7;)
+# 1. Nmap Scan
+alert tcp any any -> !192.168.30.10 any (msg:"LOCAL High Rate TCP SYN Activity Detected"; flags:S,12; flow:stateless; threshold: type both, track by_src, count 10, seconds 5; classtype:attempted-recon; sid:1000003; rev:8;)
 
 # 2. DoS - SYN Flood
 alert tcp any any -> $HOME_NET 80 (msg:"LOCAL DoS SYN Flood Detected"; flow:to_server; flags:S; threshold: type both, track by_src, count 50, seconds 5; classtype:attempted-dos; sid:1000004; rev:2;)
