@@ -20,7 +20,7 @@ Slips chạy thêm trên máy IDS để phân tích hành vi. Ngày 25/12/2026, 
 | `attack/` | Script chạy kịch bản kiểm thử (chỉ dùng trong lab cô lập) |
 | `network/` | Cấu hình mạng |
 | `tests/` | Unit test cho script gửi Telegram |
-| `docs/` | Báo cáo, SRS, sơ đồ |
+| `docs/` | Đặc tả SRS/SDD và sơ đồ thiết kế |
 | `evidence/` | Minh chứng kết quả |
 
 ## Cài đặt
