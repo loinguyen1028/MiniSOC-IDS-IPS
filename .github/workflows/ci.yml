@@ -1,0 +1,47 @@
+# Tự kiểm tra mã nguồn mỗi khi có commit lên nhánh main.
+# Chỉ kiểm tra cú pháp và chạy unit test; không triển khai lên máy lab, không chạy tấn công.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kiem-tra:
+    name: Kiểm tra cú pháp và unit test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cài công cụ
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxml2-utils shellcheck
+          pip install --quiet pytest pytest-cov
+
+      - name: Cú pháp Python
+        run: python -m py_compile wazuh/custom-telegram.py health/wazuh-health-check tests/test_custom_telegram.py
+
+      - name: Cú pháp Bash
+        run: |
+          bash -n attack/auto_attack.sh
+          bash -n health/soc-health-check
+          shellcheck --severity=warning attack/auto_attack.sh health/soc-health-check
+
+      - name: Cú pháp XML của luật Wazuh
+        run: xmllint --noout wazuh/local_rules.xml health/*.xml
+
+      - name: Unit test
+        run: python -m pytest tests -v --cov=wazuh --cov-branch --cov-report=term
