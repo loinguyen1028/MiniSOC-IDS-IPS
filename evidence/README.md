@@ -7,12 +7,12 @@ của báo cáo. Bài kiểm thử chỉ chạy trong lab, đích cố định l
 
 | # | Kịch bản | Suricata SID | Rule Wazuh | Xử lý | Nhật ký | Telegram |
 |---|---|---|---|---|---|---|
-| 1 | Quét cổng Nmap | IDS 2009358, 2001219, 1000003 | 100003 | Cảnh báo | [Suricata](01_nmap_suricata.png) | [ảnh](01_nmap_telegram.png) |
-| 2 | SQL Injection | IPS 2016935 | 100006 | DROP | [Suricata](02_sqli_suricata.png) | [ảnh](02_sqli_telegram.png) |
+| 1 | Quét cổng Nmap | IDS 2009358, 2001219, 1000003 | 100003; 100002, 100001 (Level 5) | Cảnh báo | [Suricata](01_nmap_suricata.png) | [ảnh](01_nmap_telegram.png) |
+| 2 | SQL Injection | IPS 2016935 | 100006; 31103 (log Apache) | DROP | [Suricata](02_sqli_suricata.png) | [ảnh](02_sqli_telegram.png) |
 | 3 | Reflected XSS | IPS 2009714 | 100009 | DROP | [Suricata](03_xss_suricata.png) | [ảnh](03_xss_telegram.png) |
-| 4 | SSH Brute Force | IPS 2006546 | 100010 | DROP | [Suricata](04_ssh_suricata.png) | [ảnh](04_ssh_telegram.png) |
-| 5 | SYN Flood | IPS 1000005 | 100005 | DROP | [Suricata](05_synflood_suricata.png) | [ảnh](05_synflood_telegram.png) |
-| 6 | React2Shell (CVE-2025-55182) | IPS 2066027, 2066197 | 100011 | DROP | [Suricata](06_react2shell_suricata.png) | [ảnh](06_react2shell_telegram.png) |
+| 4 | SSH Brute Force | IDS 2001219; IPS 2006546 | 100010 | DROP | [Suricata](04_ssh_suricata.png) | [ảnh](04_ssh_telegram.png) |
+| 5 | SYN Flood | IDS 1000004; IPS 1000005 | 100005 | DROP | [Suricata](05_synflood_suricata.png) | [ảnh](05_synflood_telegram.png) |
+| 6 | React2Shell (CVE-2025-55182) | IPS 2066027, 2066197 | 100011; 100012 (Level 5) | DROP | [Suricata](06_react2shell_suricata.png) | [ảnh](06_react2shell_telegram.png) |
 | 7 | Grafana Path Traversal (CVE-2021-43798) | IPS 1000007 | 100014 | DROP | [Suricata](07_grafana_suricata.png) | [ảnh](07_grafana_telegram.png) |
 | 8 | PHP2Shell (CVE-2026-109618) | IPS 1000006 | 100013 | DROP | [Suricata](08_php2shell_suricata.png) | [ảnh](08_php2shell_telegram.png) |
 | 9 | EICAR trên hai máy Windows | Không áp dụng | 62123 | Defender phát hiện | [Defender](09_eicar_defender.png) | [ảnh](09_eicar_telegram.png) |
