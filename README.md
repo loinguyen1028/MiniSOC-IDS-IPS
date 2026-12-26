@@ -19,9 +19,10 @@ Slips chạy thêm trên máy IDS để phân tích hành vi. Ngày 25/12/2026, 
 | `slips/` | Cách chạy Slips trên máy IDS |
 | `attack/` | Script chạy kịch bản kiểm thử (chỉ dùng trong lab cô lập) |
 | `network/` | Cấu hình mạng |
-| `tests/` | Unit test cho script gửi Telegram |
+| `tests/` | Unit test cho script gửi Telegram, script kiểm tra và kết quả chạy |
 | `docs/` | Đặc tả SRS/SDD và sơ đồ thiết kế |
 | `evidence/` | Minh chứng kết quả |
+| `.github/workflows/` | CI: kiểm tra cú pháp và chạy unit test |
 
 ## Cài đặt
 - Luật Suricata: chép vào `/etc/suricata/rules/custom.rules` trên máy tương ứng.
