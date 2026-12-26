@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Nhóm MiniSOC tự chạy lại: phân tích tĩnh, unit test, phát lại pcap.
-# Chạy trên Ubuntu 24.04 có Internet (máy ảo riêng hoặc WSL), không chạy trên máy IDS/IPS của lab.
+# Chạy trên Ubuntu 24.04 trở lên, có Internet (máy ảo riêng hoặc WSL), không chạy trên máy IDS/IPS của lab.
 # Cách chạy: bash chay_kiem_tra.sh "Họ tên người chạy"
 set -uo pipefail
 
